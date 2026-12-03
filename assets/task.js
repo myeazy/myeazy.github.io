@@ -10,7 +10,8 @@
   const subjectData = dataOk ? (window.CATALOG.flatMap(e => e.subjects).find(s => s.id === subjectId) || {}) : {};
   const subjectName = subjectData.name || subjectId;
   const subjectCase = subjectData.caseForm || String(subjectName).toLowerCase();
-  const taskLabel = escapeHtml(taskMeta?.numberLabel || id);
+  const taskLabel = taskMeta?.numberLabel || String(id);
+  const numberedTitle = taskMeta?.numberLabel?.startsWith('Устное') ? taskLabel : `Задание ${taskLabel}`;
   const root = $('#lesson-content');
   let task = null;
 
@@ -93,7 +94,7 @@
       document.title = 'Задание не найдено — EAZY';
       return;
     }
-    document.title = `Задание ${taskLabel}: ${task.title} — EAZY`;
+    document.title = `${numberedTitle}: ${task.title} — EAZY`;
     if (taskMeta.ready && !content) {
       root.innerHTML = `<div class="empty-state" style="margin-top:10px"><h2 style="font-size:22px">Разбор не загрузился</h2><p>Похоже, сбоит соединение или кеш браузера. Чаще всего помогает обычное обновление страницы.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="button button-primary" id="lesson-retry" type="button">Обновить страницу</button><a class="button button-secondary" href="/app/">В каталог</a></div></div>`;
       $('#lesson-retry')?.addEventListener('click', () => location.reload());
@@ -141,7 +142,7 @@
     const codePanel = `<div class="code-panel"><div class="code-toolbar"><span class="file-tab">решение.py</span><span>python 3.12</span><button class="copy-code" data-copy>${icon('copy')} Копировать</button></div><pre><code>${highlightCode(task.code)}</code></pre><div class="code-note">${icon('info')} Код можно вставить в IDLE или редактор на экзамене — библиотеки из стандартной поставки разрешены.</div></div>`;
 
     const cheatView = `
-      <section class="lesson-section"><p class="sec-label">${task.cheatTables ? 'Грамматические таблицы' : 'Формулы и чертежи'}</p>${task.cheatTables ? task.cheatTables.join('<br>') + '<p>V1: write; V2: wrote; V3: written. Маркеры — подсказки, не правило. В бланке: WASBUILT без пробелов.</p>' : formulasBlock}</section>
+      <section class="lesson-section"><p class="sec-label">${task.cheatTables ? 'Грамматические таблицы' : task.openPractice ? 'План и полезные фразы' : 'Формулы и чертежи'}</p>${task.cheatTables ? task.cheatTables.join('<br>') + '<p>V1: write; V2: wrote; V3: written. Маркеры — подсказки, не правило. В бланке: WASBUILT без пробелов.</p>' : formulasBlock}</section>
       <section class="lesson-section">${stepsBlock}</section>`;
 
     let fullNo = 0;
@@ -167,6 +168,7 @@
         <div id="panel-code" role="tabpanel">${codePanel}</div>
         <div id="panel-mistakes" role="tabpanel" hidden>${errorsBox}</div>
       </section>` : (hasErrorsOnly ? `<section class="lesson-section" id="errors"><h2><span class="section-index">${fnum()}</span>Типичные ошибки</h2>${errorsBox}</section>` : '')}
+      ${task.openPractice ? `<section class="lesson-section" id="open-practice"><h2><span class="section-index">${fnum()}</span>Самостоятельная тренировка</h2>${task.openPractice}</section>` : ''}
       ${practices.length ? `<section class="lesson-section" id="practice"><div class="practice-header"><h2><span class="section-index">${fnum()}</span>Тренировка</h2></div>
         <div class="practice-area">${practices.map((p, i) => {
           const saved = answers[i];
@@ -202,10 +204,10 @@
       <div class="lesson-layout" data-mode="${m}">
         <div class="lesson-content">
           <div id="lesson-view">${views[m]}</div>
-          <nav class="lesson-nav">${prev ? `<a href="/task/?subject=${subjectId}&id=${prev.id}"><small>← Предыдущий разбор</small>Задание ${prev.id}: ${escapeHtml(prev.short)}</a>` : '<span></span>'}${next ? `<a class="next" href="/task/?subject=${subjectId}&id=${next.id}"><small>Следующий разбор →</small>Задание ${next.id}: ${escapeHtml(next.short)}</a>` : '<span></span>'}</nav>
+          <nav class="lesson-nav">${prev ? `<a href="/task/?subject=${subjectId}&id=${prev.id}"><small>← Предыдущий разбор</small>${escapeHtml(prev.numberLabel || `Задание ${prev.id}`)}: ${escapeHtml(prev.short)}</a>` : '<span></span>'}${next ? `<a class="next" href="/task/?subject=${subjectId}&id=${next.id}"><small>Следующий разбор →</small>${escapeHtml(next.numberLabel || `Задание ${next.id}`)}: ${escapeHtml(next.short)}</a>` : '<span></span>'}</nav>
         </div>
         <aside class="lesson-aside"><div class="toc"><p class="toc-title">Содержание</p><nav>
-          <a href="#theory" class="active">Теория</a><a href="#plan">План</a>${hasDerivation ? '<a href="#derivation">Почему формулы</a>' : ''}${examples.length ? '<a href="#examples">Примеры</a>' : ''}${task.example ? '<a href="#example">Разбор</a>' : ''}${hasVideo ? '<a href="#video">Видеоразбор</a>' : ''}${hasCode ? '<a href="#code">Код и ошибки</a>' : (hasErrorsOnly ? '<a href="#errors">Типичные ошибки</a>' : '')}${practices.length ? '<a href="#practice">Тренировка</a>' : ''}
+          <a href="#theory" class="active">Теория</a><a href="#plan">План</a>${hasDerivation ? `<a href="#derivation">${escapeHtml(task.derivationTitle || 'Почему формулы')}</a>` : ''}${examples.length ? '<a href="#examples">Примеры</a>' : ''}${task.example ? '<a href="#example">Разбор</a>' : ''}${hasVideo ? '<a href="#video">Видеоразбор</a>' : ''}${hasCode ? '<a href="#code">Код и ошибки</a>' : (hasErrorsOnly ? '<a href="#errors">Типичные ошибки</a>' : '')}${practices.length ? '<a href="#practice">Тренировка</a>' : ''}${task.openPractice ? '<a href="#open-practice">Тренировка</a>' : ''}
         </nav></div></aside>
       </div>`;
 
@@ -299,8 +301,8 @@
 
     $('#lesson-share')?.addEventListener('click', () => {
       const data = {
-        title: `Задание ${taskLabel}: ${task.title} — EAZY`,
-        text: `🔥 Смотри, я нашёл разбор задания ${taskLabel} ЕГЭ по ${subjectCase}. Попробуй решить сам — это проще, чем кажется!`,
+        title: `${numberedTitle}: ${task.title} — EAZY`,
+        text: `🔥 Смотри, разбор «${task.title}» для ЕГЭ по ${subjectCase}.`,
         url: location.href
       };
       if (shareLink) { shareLink(data); return; }

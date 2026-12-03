@@ -49,7 +49,10 @@ window.TASKS = {
   { id: 18, title: "Задача с параметром", short: "Исследование решений", category: "theory", level: "Высокий", time: 35, ready: false, tags: ["параметр", "исследование"] },
   { id: 19, title: "Теория чисел", short: "Делимость, остатки, доказательство", category: "theory", level: "Высокий", time: 40, ready: false, tags: ["числа", "делимость", "доказательство"] }
   ],
-  angliysky: [{ id: 19, numberLabel: "19–24", title: "Грамматика: задания 19–24", short: "Времена, Passive и другие грамматические формы", category: "theory", level: "Блок из 6 заданий", time: 12, ready: true, tags: ["19–24", "20", "21", "22", "23", "24", "английский", "passive"] }],
+  angliysky: [{ id: 19, numberLabel: "19–24", title: "Грамматика: задания 19–24", short: "Времена, Passive и другие грамматические формы", category: "theory", level: "Блок из 6 заданий", time: 12, ready: true, tags: ["19–24", "20", "21", "22", "23", "24", "английский", "passive"] },
+    { id: 37, title: "Электронное письмо другу", short: "Ответы, встречные вопросы и структура письма", category: "theory", level: "Письменная часть", time: 6, ready: true, tags: ["email", "письмо"] },
+    { id: 38, numberLabel: "38.1 / 38.2", title: "Проект по таблице или диаграмме", short: "Факты, сравнение, проблема и мнение", category: "theory", level: "Письменная часть", time: 9, ready: true, tags: ["проект", "эссе", "график"] },
+    { id: 4, numberLabel: "Устное №4", title: "Голосовое сообщение о двух фото", short: "Два фото, различия, плюсы и минусы", category: "theory", level: "Устная часть", time: 7, ready: true, tags: ["монолог", "сравнение фотографий", "speaking"] }],
 };
 window.getTasks = sid => window.TASKS[sid] || [];
 window.getTask = (id, sid) => window.getTasks(sid || 'informatika').find(t => t.id === Number(id));

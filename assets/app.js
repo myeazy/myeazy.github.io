@@ -111,7 +111,7 @@
   function taskCard(task, sid) {
     const card = task.ready ? 'a' : 'article';
     return `<${card} class="task-card${task.ready ? '' : ' placeholder'}"${task.ready ? ` href="${taskUrl(sid, task.id)}" aria-label="Открыть разбор задания ${escapeHtml(task.numberLabel || task.id)}: ${escapeHtml(task.title)}"` : ''}>
-      <div class="task-card-top"><span class="task-number">Задание ${escapeHtml(task.numberLabel || String(task.id).padStart(2, '0'))}</span><span class="task-level">${task.level}</span></div>
+      <div class="task-card-top"><span class="task-number">${task.numberLabel?.startsWith('Устное') ? escapeHtml(task.numberLabel) : 'Задание ' + escapeHtml(task.numberLabel || String(task.id).padStart(2, '0'))}</span><span class="task-level">${task.level}</span></div>
       <h3>${escapeHtml(task.title)}</h3><p>${escapeHtml(task.short)}</p>
       <span class="card-ghost" aria-hidden="true">${escapeHtml(task.numberLabel || String(task.id).padStart(2, '0'))}</span>
       <div class="task-card-bottom">${task.ready ? `<span>${icon('clock')} ${task.time} мин чтения</span><span class="card-arrow" aria-hidden="true">↗</span>` : `<span class="card-tags"><span class="card-tag">скоро</span><span class="card-tag">${task.category === 'code' ? 'Python' : 'теория'}</span></span><span class="task-level">В работе</span>`}</div>
@@ -186,7 +186,7 @@
         if (!s.active) return `<button class="acc-head sub disabled" type="button"><span class="acc-title">${s.name}</span><span class="menu-soon">скоро</span></button>`;
         return `<div class="acc" data-acc="${s.id}">
           <button class="acc-head sub" aria-expanded="false"><span class="acc-title">${s.name}</span>${CHEV}</button>
-          <div class="acc-body"><div class="menu-tasks">${getTasks(s.id).map(t => `<a href="${taskUrl(s.id, t.id)}"${t.ready ? '' : ' class="off"'}>№${escapeHtml(t.numberLabel || t.id)}</a>`).join('')}</div></div>
+          <div class="acc-body"><div class="menu-tasks">${getTasks(s.id).map(t => `<a href="${taskUrl(s.id, t.id)}"${t.ready ? '' : ' class="off"'}>${t.numberLabel?.startsWith('Устное') ? escapeHtml(t.numberLabel) : `№${escapeHtml(t.numberLabel || t.id)}`}</a>`).join('')}</div></div>
         </div>`;
       }).join('');
       return `<div class="acc open" data-acc="${exam.id}">
