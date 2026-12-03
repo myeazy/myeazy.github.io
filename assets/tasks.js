@@ -48,7 +48,8 @@ window.TASKS = {
   { id: 17, title: "Планиметрия с развернутым ответом", short: "Доказательство и вычисление", category: "theory", level: "Высокий", time: 35, ready: false, tags: ["планиметрия", "доказательство"] },
   { id: 18, title: "Задача с параметром", short: "Исследование решений", category: "theory", level: "Высокий", time: 35, ready: false, tags: ["параметр", "исследование"] },
   { id: 19, title: "Теория чисел", short: "Делимость, остатки, доказательство", category: "theory", level: "Высокий", time: 40, ready: false, tags: ["числа", "делимость", "доказательство"] }
-  ]
+  ],
+  angliysky: [{ id: 19, numberLabel: "19–24", title: "Грамматика: задания 19–24", short: "Времена, Passive и другие грамматические формы", category: "theory", level: "Блок из 6 заданий", time: 12, ready: true, tags: ["19–24", "20", "21", "22", "23", "24", "английский", "passive"] }],
 };
 window.getTasks = sid => window.TASKS[sid] || [];
 window.getTask = (id, sid) => window.getTasks(sid || 'informatika').find(t => t.id === Number(id));
@@ -59,7 +60,6 @@ window.CATALOG = [
     label: "ЕГЭ",
     active: true,
     subjects: [
-      { id: "angliysky", name: "Английский язык", caseForm: "английскому языку", active: false },
       { id: "biologia", name: "Биология", caseForm: "биологии", active: false },
       { id: "geografia", name: "География", caseForm: "географии", active: false },
       { id: "informatika", name: "Информатика", caseForm: "информатике", active: true, inMenu: true },
@@ -67,6 +67,7 @@ window.CATALOG = [
       { id: "literatura", name: "Литература", caseForm: "литературе", active: false },
       { id: "obschestvo", name: "Обществознание", caseForm: "обществознанию", active: false },
       { id: "matematika", name: "Профильная математика", caseForm: "профильной математике", active: true, inMenu: true },
+      { id: "angliysky", name: "Английский язык", caseForm: "английскому языку", active: true, inMenu: true },
       { id: "russky", name: "Русский язык", caseForm: "русскому языку", active: false, inMenu: true },
       { id: "fizika", name: "Физика", caseForm: "физике", active: false, inMenu: true },
       { id: "himiya", name: "Химия", caseForm: "химии", active: false }

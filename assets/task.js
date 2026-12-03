@@ -10,6 +10,7 @@
   const subjectData = dataOk ? (window.CATALOG.flatMap(e => e.subjects).find(s => s.id === subjectId) || {}) : {};
   const subjectName = subjectData.name || subjectId;
   const subjectCase = subjectData.caseForm || String(subjectName).toLowerCase();
+  const taskLabel = escapeHtml(taskMeta?.numberLabel || id);
   const root = $('#lesson-content');
   let task = null;
 
@@ -81,7 +82,7 @@
   function render() {
     const content = (window.EAZY_CONTENT || {})[id] || null;
     task = taskMeta ? { ...taskMeta, ...(content || {}) } : null;
-    $('#breadcrumb-task').textContent = task ? `${task.id}` : 'Не найдено';
+    $('#breadcrumb-task').textContent = task ? taskLabel : 'Не найдено';
     const bcSubject = $('#breadcrumb-subject');
     if (bcSubject) {
       bcSubject.textContent = subjectName;
@@ -92,7 +93,7 @@
       document.title = 'Задание не найдено — EAZY';
       return;
     }
-    document.title = `Задание ${task.id}: ${task.title} — EAZY`;
+    document.title = `Задание ${taskLabel}: ${task.title} — EAZY`;
     if (taskMeta.ready && !content) {
       root.innerHTML = `<div class="empty-state" style="margin-top:10px"><h2 style="font-size:22px">Разбор не загрузился</h2><p>Похоже, сбоит соединение или кеш браузера. Чаще всего помогает обычное обновление страницы.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px"><button class="button button-primary" id="lesson-retry" type="button">Обновить страницу</button><a class="button button-secondary" href="/app/">В каталог</a></div></div>`;
       $('#lesson-retry')?.addEventListener('click', () => location.reload());
@@ -140,7 +141,7 @@
     const codePanel = `<div class="code-panel"><div class="code-toolbar"><span class="file-tab">решение.py</span><span>python 3.12</span><button class="copy-code" data-copy>${icon('copy')} Копировать</button></div><pre><code>${highlightCode(task.code)}</code></pre><div class="code-note">${icon('info')} Код можно вставить в IDLE или редактор на экзамене — библиотеки из стандартной поставки разрешены.</div></div>`;
 
     const cheatView = `
-      <section class="lesson-section"><p class="sec-label">Формулы и чертежи</p>${formulasBlock}</section>
+      <section class="lesson-section"><p class="sec-label">${task.cheatTables ? 'Грамматические таблицы' : 'Формулы и чертежи'}</p>${task.cheatTables ? task.cheatTables.join('<br>') + '<p>V1: write; V2: wrote; V3: written. Маркеры — подсказки, не правило. В бланке: WASBUILT без пробелов.</p>' : formulasBlock}</section>
       <section class="lesson-section">${stepsBlock}</section>`;
 
     let fullNo = 0;
@@ -153,7 +154,7 @@
       <section class="lesson-section" id="plan"><h2><span class="section-index">${fnum()}</span>Пошаговый план решения</h2>
         ${stepsBlock}
       </section>
-      ${hasDerivation ? `<section class="lesson-section" id="derivation"><h2><span class="section-index">${fnum()}</span>Почему формулы работают</h2>
+      ${hasDerivation ? `<section class="lesson-section" id="derivation"><h2><span class="section-index">${fnum()}</span>${escapeHtml(task.derivationTitle || 'Почему формулы работают')}</h2>
         <div class="proof-list">${task.derivation.map(d => `<div class="proof-card"><h3>${escapeHtml(d.title)}</h3><div class="proof-text">${mathInline(d.text)}</div></div>`).join('')}</div>
       </section>` : ''}
       ${examples.length ? `<section class="lesson-section" id="examples"><h2><span class="section-index">${fnum()}</span>Примеры из КИМ по типам</h2>${examplesBlock}</section>` : ''}
@@ -171,17 +172,18 @@
           const saved = answers[i];
           const savedFeedback = saved ? (saved.correct
             ? `<strong>Верно.</strong><div class="answer-explanation">${mathInline(p.explanation)}</div>`
-            : `<strong>Не сходится.</strong> Правильный ответ: <strong>${mathInline(escapeHtml(p.answer))}</strong>.<div class="answer-explanation">${mathInline(p.explanation)}</div>`) : '';
-          return `<article class="practice-card ${saved ? (saved.correct ? 'correct' : 'incorrect') : ''}" data-index="${i}">
-            <div class="practice-card-header"><span class="practice-label">Задача ${i + 1}</span><h3>${mathInline(p.text)}</h3>${figBlock(p.figure)}</div>
-            <div class="practice-controls"><input class="answer-input" type="text" inputmode="text" placeholder="Твой ответ" value="${saved ? escapeHtml(saved.value) : ''}" autocomplete="off"><div class="practice-btns"><button class="hint-button" data-hint="${i}">Подсказка</button><button class="button button-primary" data-check="${i}">${icon('check')} Проверить</button></div></div>
-            <div class="practice-feedback">${savedFeedback}</div>
+            : task.retryPractice ? '<strong>Пока не сходится. Попробуй ещё раз.</strong>' : `<strong>Не сходится.</strong> Правильный ответ: <strong>${mathInline(escapeHtml(p.answer))}</strong>.<div class="answer-explanation">${mathInline(p.explanation)}</div>`) : '';
+          return `${p.group ? `<h3 class="practice-group-title">${escapeHtml(p.group)}</h3>` : ''}<article class="practice-card ${saved ? (saved.correct ? 'correct' : 'incorrect') : ''}" data-index="${i}">
+            <div class="practice-card-header"><span class="practice-label">Задача ${escapeHtml(p.number || i + 1)}</span><h3>${mathInline(p.text)}</h3>${figBlock(p.figure)}</div>
+            <div class="practice-controls"><input class="answer-input" type="text" inputmode="text" aria-label="Ответ к задаче ${escapeHtml(p.number || i + 1)}" placeholder="Твой ответ" value="${saved ? escapeHtml(saved.value) : ''}" autocomplete="off"><div class="practice-btns"><button class="hint-button" data-hint="${i}">Подсказка</button><button class="button button-primary" data-check="${i}">${icon('check')} Проверить</button></div></div>
+            <div class="practice-feedback" aria-live="polite">${savedFeedback}</div>${task.retryPractice ? `<details><summary>Показать решение</summary><p>${escapeHtml(p.answer)}. ${mathInline(p.explanation)}</p></details>` : ''}
           </article>`;
         }).join('')}</div>
       </section>` : ''}`;
 
     const views = { cheat: cheatView, full: fullView };
-    const mode = storage.get('view-mode', 'cheat') === 'full' ? 'full' : 'cheat';
+    const modeKey = task.defaultView ? `view-mode-${subjectId}-${id}` : 'view-mode';
+    const mode = storage.get(modeKey, task.defaultView || 'cheat') === 'full' ? 'full' : 'cheat';
 
     const shellHtml = m => `
       <div class="lesson-header">
@@ -250,7 +252,7 @@
         const correct = p.accepted.some(a => normalize(a) === normalize(value));
         card.classList.remove('correct', 'incorrect'); card.classList.add(correct ? 'correct' : 'incorrect');
         inputEl.setAttribute('aria-invalid', String(!correct));
-        feedback.innerHTML = correct ? `<strong>Верно.</strong><div class="answer-explanation">${mathInline(p.explanation)}</div>` : `<strong>Не сходится.</strong> Правильный ответ: <strong>${mathInline(escapeHtml(p.answer))}</strong>.<div class="answer-explanation">${mathInline(p.explanation)}</div>`;
+        feedback.innerHTML = correct ? `<strong>Верно.</strong><div class="answer-explanation">${mathInline(p.explanation)}</div>` : task.retryPractice ? '<strong>Пока не сходится. Попробуй ещё раз.</strong>' : `<strong>Не сходится.</strong> Правильный ответ: <strong>${mathInline(escapeHtml(p.answer))}</strong>.<div class="answer-explanation">${mathInline(p.explanation)}</div>`;
         const cur = storage.get(`answers-${subjectId}-${task.id}`, {});
         cur[index] = { value, correct }; storage.set(`answers-${subjectId}-${task.id}`, cur);
         if (correct) window.showToast('Верно! Так держать');
@@ -281,7 +283,7 @@
         const values = [...root.querySelectorAll('.answer-input')].map(i => i.value);
         root.querySelectorAll('.lt-btn').forEach(x => { x.classList.toggle('active', x === btn); x.setAttribute('aria-selected', String(x === btn)); });
         layout.dataset.mode = m;
-        storage.set('view-mode', m);
+        storage.set(modeKey, m);
         const host = root.querySelector('#lesson-view');
         if (host) {
           host.innerHTML = views[m];
@@ -297,8 +299,8 @@
 
     $('#lesson-share')?.addEventListener('click', () => {
       const data = {
-        title: `Задание ${task.id}: ${task.title} — EAZY`,
-        text: `🔥 Смотри, я нашёл разбор задания ${task.id} ЕГЭ по ${subjectCase}. Попробуй решить сам — это проще, чем кажется!`,
+        title: `Задание ${taskLabel}: ${task.title} — EAZY`,
+        text: `🔥 Смотри, я нашёл разбор задания ${taskLabel} ЕГЭ по ${subjectCase}. Попробуй решить сам — это проще, чем кажется!`,
         url: location.href
       };
       if (shareLink) { shareLink(data); return; }

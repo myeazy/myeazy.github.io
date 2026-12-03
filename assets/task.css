@@ -211,3 +211,5 @@ code{font-family:var(--mono);font-size:.88em;color:var(--teal);background:var(--
 #mode-cheat .lesson-section{margin-bottom:24px}
 
 @media(max-width:560px){.catalog-hero h1{font-size:23px}}
+
+.practice-group-title{grid-column:1/-1;margin:14px 0 2px}
