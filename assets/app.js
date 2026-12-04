@@ -98,7 +98,36 @@
   const firstSubject = () => (activeExam()?.subjects || []).find(s => s.active)?.id || null;
   const subjectMeta = sid => activeExam().subjects.find(s => s.id === sid) || null;
   const taskUrl = (sid, id) => `/task/?subject=${sid}&id=${id}`;
+  // Shared by every exam/subject picker. Favorites never change the current selection.
+  const favoriteStorage = 'exam-favorites-v1';
+  const readFavorites = () => {
+    const saved = storage.get(favoriteStorage, []);
+    return new Set(Array.isArray(saved) ? saved : []);
+  };
+  let favorites = readFavorites();
+  const byFavorite = (a,b) => Number(favorites.has(b)) - Number(favorites.has(a));
+  const heart = (key,label) => `<button type="button" class="favorite-heart" data-favorite="${escapeHtml(key)}" aria-label="Избранное: ${escapeHtml(label)}" aria-pressed="${favorites.has(key)}" title="Избранное"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-4.5 5 5 0 0 1 9 4.5c-2 4.5-9 9-9 9Z"/></svg></button>`;
+  const orderExams = () => [...CATALOG].sort((a,b) => byFavorite(`exam:${a.id}`,`exam:${b.id}`));
+  const announceFavorites = () => window.dispatchEvent(new Event('eazy:favorites'));
+  Object.assign(window.EAZY,{heart,byFavorite,orderExams});
+  document.addEventListener('click', e => {
+    const button=e.target.closest('[data-favorite]');
+    if (!button) return;
+    const key=button.dataset.favorite;
+    if (!favorites.delete(key)) favorites.add(key);
+    storage.set(favoriteStorage,[...favorites]);
+    announceFavorites();
+  });
+  window.addEventListener('storage', e => {
+    if (e.key !== null && e.key !== `yasno-${favoriteStorage}`) return;
+    favorites = readFavorites();
+    announceFavorites();
+  });
+  window.addEventListener('eazy:favorites', () => $$('[data-favorite]').forEach(b => b.setAttribute('aria-pressed',String(favorites.has(b.dataset.favorite)))));
+
   const orderSubjects = subs => [...subs].sort((x, y) => {
+    const priority=byFavorite(`subject:${x.id}`,`subject:${y.id}`);
+    if (priority) return priority;
     if (x.id === currentSubject) return -1;
     if (y.id === currentSubject) return 1;
     if (x.active !== y.active) return x.active ? -1 : 1;
@@ -119,18 +148,19 @@
     const [code,score,format,prep,strategy] = g;
     const english = sid === 'angliysky';
     const scoreText = !score ? 'Точное значение в отчёте не опубликовано' : english ? score : `${score} из 100`;
-    return `<details class="subject-guide" id="subject-guide"${location.hash === '#subject-guide' ? ' open' : ''}>
-      <summary><span>Обзор предмета · ${escapeHtml(subjectMeta(sid).name)}</span><small>${score ? `Средний результат 2026: ${escapeHtml(scoreText)} · ` : ''}формат и стратегия</small></summary>
-      <div class="subject-guide-body"><p>${escapeHtml(format)}</p><h3>Средний результат ЕГЭ‑2026</h3><p><strong>${escapeHtml(scoreText)}</strong>${english ? ' — сумма средних первичных баллов по пяти разделам (таблица 4), не тестовый балл.' : !score ? '. ФИПИ отмечает рост по сравнению с 2025 годом.' : ' тестовых баллов.'} Это статистика, а не проходной балл в вуз. <a href="https://doc.fipi.ru/ege/analiticheskie-i-metodicheskie-materialy/2026/${code}_mr_2026.pdf">Источник: ФИПИ</a>.</p><h3>Как готовиться</h3><p>${escapeHtml(prep)}</p><h3>С чего начать на экзамене</h3><p>${escapeHtml(strategy)}</p><p><a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory">Демоверсии и спецификации ФИПИ</a></p></div></details>`;
+    return `<section class="subject-guide" id="subject-guide" aria-labelledby="guide-title" tabindex="-1" hidden>
+      <h2 id="guide-title">${escapeHtml(subjectMeta(sid).name)}: обзор экзамена</h2>
+      <div class="subject-guide-body"><p>${escapeHtml(format)}</p><h3>Средний результат ЕГЭ‑2026</h3><p><strong>${escapeHtml(scoreText)}</strong>${english ? ' — сумма средних первичных баллов по пяти разделам (таблица 4), не тестовый балл.' : !score ? '. ФИПИ отмечает рост по сравнению с 2025 годом.' : ' тестовых баллов.'} Это статистика, а не проходной балл в вуз. <a href="https://doc.fipi.ru/ege/analiticheskie-i-metodicheskie-materialy/2026/${code}_mr_2026.pdf">Источник: ФИПИ</a>.</p><h3>Как готовиться</h3><p>${escapeHtml(prep)}</p><h3>С чего начать на экзамене</h3><p>${escapeHtml(strategy)}</p><p><a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory">Демоверсии и спецификации ФИПИ</a></p><a href="#catalog-grid">← К списку заданий</a></div></section>`;
   };
 
   function taskCard(task, sid) {
+    const isGuide = task.isGuide;
     const card = task.ready ? 'a' : 'article';
-    return `<${card} class="task-card${task.ready ? '' : ' placeholder'}"${task.ready ? ` href="${lessonUrl(sid, task)}" aria-label="Открыть разбор задания ${escapeHtml(task.numberLabel || task.id)}: ${escapeHtml(task.title)}"` : ' aria-disabled="true"'}>
-      <div class="task-card-top"><span class="task-number">${task.numberLabel?.startsWith('Устное') ? escapeHtml(task.numberLabel) : 'Задание ' + escapeHtml(task.numberLabel || String(task.id).padStart(2, '0'))}</span><span class="task-level">${escapeHtml(task.level || '')}</span></div>
+    return `<${card} class="task-card${task.ready ? '' : ' placeholder'}"${task.ready ? ` href="${isGuide ? '#subject-guide' : lessonUrl(sid, task)}" aria-label="${isGuide ? 'Открыть обзор предмета' : `Открыть разбор задания ${escapeHtml(task.numberLabel || task.id)}: ${escapeHtml(task.title)}`}"` : ' aria-disabled="true"'}>
+      <div class="task-card-top"><span class="task-number">${isGuide ? 'Обзор предмета' : task.numberLabel?.startsWith('Устное') ? escapeHtml(task.numberLabel) : 'Задание ' + escapeHtml(task.numberLabel || String(task.id).padStart(2, '0'))}</span><span class="task-level">${escapeHtml(task.level || '')}</span></div>
       <h3>${escapeHtml(task.title)}</h3><p>${escapeHtml(task.short)}</p>
-      <span class="card-ghost" aria-hidden="true">${escapeHtml(task.numberLabel || String(task.id).padStart(2, '0'))}</span>
-      <div class="task-card-bottom">${task.ready ? `<span>${task.lessonId ? 'Общий разбор №19–24' : `${icon('clock')} ${task.time} мин чтения`}</span><span class="card-arrow" aria-hidden="true">↗</span>` : `<span class="card-tags"><span class="card-tag">скоро</span><span class="card-tag">${task.category === 'code' ? 'Python' : 'теория'}</span></span><span class="task-level">В работе</span>`}</div>
+      <span class="card-ghost" aria-hidden="true">${isGuide ? 'ЕГЭ' : escapeHtml(task.numberLabel || String(task.id).padStart(2, '0'))}</span>
+      <div class="task-card-bottom">${task.ready ? `<span>${isGuide ? 'Открыть обзор' : task.lessonId ? 'Общий разбор №19–24' : `${icon('clock')} ${task.time} мин чтения`}</span><span class="card-arrow" aria-hidden="true">↗</span>` : `<span class="card-tags"><span class="card-tag">скоро</span><span class="card-tag">${task.category === 'code' ? 'Python' : 'теория'}</span></span><span class="task-level">В работе</span>`}</div>
     </${card}>`;
   }
 
@@ -142,6 +172,13 @@
     if (cs) cs.disabled = true;
   }
   if (catalogGrid && firstSubject()) {
+    const syncGuide = () => {
+      const panel = $('#subject-guide');
+      if (!panel) return;
+      panel.hidden = location.hash !== '#subject-guide';
+      if (!panel.hidden) requestAnimationFrame(() => { panel.focus({preventScroll:true}); panel.scrollIntoView(); });
+    };
+    window.addEventListener('hashchange',syncGuide);
     const renderCatalog = () => {
       const query = ($('#catalog-search').value || '').trim().toLowerCase();
       const list = getTasks(currentSubject).filter(task => {
@@ -152,9 +189,11 @@
       if (overview && overview.dataset.subject !== currentSubject) {
         overview.innerHTML = guideCard(currentSubject);
         overview.dataset.subject = currentSubject;
+        syncGuide();
       }
       let section = '';
-      catalogGrid.innerHTML = list.map(task => {
+      const guide = Object.hasOwn(guides,currentSubject) && !query ? taskCard({isGuide:true,ready:true,title:subjectMeta(currentSubject).name,short:'Формат экзамена, средний балл, подготовка и стратегия.'},currentSubject) : '';
+      catalogGrid.innerHTML = guide + list.map(task => {
         const heading = task.section && task.section !== section ? `<h2 class="catalog-section-title">${escapeHtml(task.section)}</h2>` : '';
         section = task.section;
         return heading + taskCard(task,currentSubject);
@@ -190,7 +229,6 @@
       renderCatalog();
     });
     renderCatalog();
-    if (location.hash === '#subject-guide') requestAnimationFrame(() => $('#subject-guide')?.scrollIntoView());
   }
 
   const allSearchable = () => CATALOG.filter(e => e.active).flatMap(e =>
@@ -205,24 +243,24 @@
   const menuBtn = $('.menu-btn');
   if (menuBtn) {
     const CHEV = '<svg class="acc-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
-    const menuExams = CATALOG.length ? CATALOG.map(exam => {
+    const menuExams = CATALOG.length ? orderExams().map(exam => {
       if (!exam.active) {
-        return `<div class="acc" data-acc="${exam.id}">
-          <button class="acc-head disabled" type="button"><span class="acc-title">${exam.label}</span><span class="menu-soon">скоро</span>${CHEV}</button>
+        return `<div class="acc" data-acc="${exam.id}" data-favorite-row="exam:${exam.id}">
+          <button class="acc-head disabled" type="button"><span class="acc-title">${exam.label}</span><span class="menu-soon">скоро</span>${CHEV}</button>${heart(`exam:${exam.id}`,exam.label)}
         </div>`;
       }
       const subjects = orderSubjects(exam.subjects.filter(s => s.inMenu || Object.hasOwn(guides,s.id))).map(s => {
         const tasks = getTasks(s.id);
-        return `<div class="acc" data-acc="${s.id}">
-          <button class="acc-head sub" aria-expanded="false"><span class="acc-title">${s.name}</span>${CHEV}</button>
+        return `<div class="acc" data-acc="${s.id}" data-favorite-row="subject:${s.id}">
+          <button class="acc-head sub" aria-expanded="false"><span class="acc-title">${s.name}</span>${CHEV}</button>${heart(`subject:${s.id}`,s.name)}
           <div class="acc-body"><div class="menu-tasks"><a class="menu-guide" href="${guideUrl(s.id)}">Обзор предмета →</a>${tasks.map(t => {
             const label = t.numberLabel?.startsWith('Устное') ? escapeHtml(t.numberLabel) : `№${escapeHtml(t.numberLabel || t.id)}`;
             return t.ready ? `<a href="${lessonUrl(s.id,t)}">${label}</a>` : `<span class="off" aria-disabled="true">${label}</span>`;
           }).join('')}</div></div>
         </div>`;
       }).join('');
-      return `<div class="acc open" data-acc="${exam.id}">
-        <button class="acc-head open" aria-expanded="true"><span class="acc-title">${exam.label}</span>${CHEV}</button>
+      return `<div class="acc open" data-acc="${exam.id}" data-favorite-row="exam:${exam.id}">
+        <button class="acc-head open" aria-expanded="true"><span class="acc-title">${exam.label}</span>${CHEV}</button>${heart(`exam:${exam.id}`,exam.label)}
         <div class="acc-body open">${subjects}</div>
       </div>`;
     }).join('') : '<div class="search-placeholder">Кажется, с сайтом беда — напиши нам: t.me/eazy_official</div>';
@@ -288,19 +326,19 @@
     const menuSearch = ov.querySelector('#menu-search-input');
     const menuResults = ov.querySelector('#menu-results');
     const menuNav = ov.querySelector('#menu-nav');
-    menuSearch.addEventListener('input', () => {
+    const renderMenuSearch = () => {
       if (!menuSearch.value.trim()) { menuResults.hidden = true; menuNav.hidden = false; return; }
       const q = menuSearch.value.trim().toLowerCase();
       const rows = [];
       CATALOG.forEach(exam => {
-        if (exam.label.toLowerCase().includes(q)) rows.push({ title: exam.label, sub: exam.active ? 'Каталог заданий' : 'раздел скоро появится', href: exam.active ? '/app/' : null, sid: null });
+        if (exam.label.toLowerCase().includes(q)) rows.push({ title: exam.label, sub: exam.active ? 'Каталог заданий' : 'раздел скоро появится', href: exam.active ? '/app/' : null, sid: null, key: `exam:${exam.id}` });
         exam.subjects.forEach(s => {
-          if (s.name.toLowerCase().includes(q) || s.caseForm.includes(q)) rows.push({ title: s.name, sub: exam.label + (s.active ? ' · каталог' : ' · обзор предмета'), href: Object.hasOwn(guides,s.id) ? guideUrl(s.id) : null, sid: s.id });
+          if (s.name.toLowerCase().includes(q) || s.caseForm.includes(q)) rows.push({ title: s.name, sub: exam.label + (s.active ? ' · каталог' : ' · обзор предмета'), href: Object.hasOwn(guides,s.id) ? guideUrl(s.id) : null, sid: s.id, key: `subject:${s.id}` });
         });
       });
-      menuResults.innerHTML = rows.length ? rows.map(r => r.href
+      menuResults.innerHTML = rows.length ? rows.sort((a,b) => byFavorite(a.key,b.key)).map(r => `<div class="favorite-search-row">${r.href
         ? `<a class="search-result" href="${r.href}"${r.sid ? ` data-subject="${r.sid}"` : ''}><span class="search-result-title">${r.title}<small>${r.sub}</small></span><span class="status-label">Открыть →</span></a>`
-        : `<div class="search-result"><span class="search-result-title">${r.title}<small>${r.sub}</small></span><span class="status-label">скоро</span></div>`).join('')
+        : `<div class="search-result"><span class="search-result-title">${r.title}<small>${r.sub}</small></span><span class="status-label">скоро</span></div>`}${heart(r.key,r.title)}</div>`).join('')
         : '<div class="search-placeholder">Ничего не найдено. Попробуй «информатика».</div>';
       menuResults.hidden = false;
       menuNav.hidden = true;
@@ -308,6 +346,32 @@
         if (a.dataset.subject) storage.set('subject', a.dataset.subject);
         closeMenu();
       }));
+    };
+    menuSearch.addEventListener('input',renderMenuSearch);
+    const reorder = parent => {
+      if (!parent) return;
+      const rows = Array.from(parent.children).filter(row => row.dataset.favoriteRow);
+      const sorted = [...rows].sort((a,b) => byFavorite(a.dataset.favoriteRow,b.dataset.favoriteRow) ||
+        (a.dataset.favoriteRow.startsWith('exam:') ? CATALOG.findIndex(ex => `exam:${ex.id}` === a.dataset.favoriteRow) - CATALOG.findIndex(ex => `exam:${ex.id}` === b.dataset.favoriteRow) : 0));
+      if (rows.some((r,i) => sorted[i] !== r)) sorted.forEach(row => parent.append(row));
+    };
+    // Keep a stable base order for subjects when a favorite is removed.
+    const subjectParents = [...menuNav.querySelectorAll('[data-favorite-row^="exam:"] > .acc-body')];
+    const baseOrders = new Map(subjectParents.map(parent => [parent, Array.from(parent.children).sort((a,b) => {
+      const subjects=CATALOG.find(ex => ex.id===parent.parentElement.dataset.acc).subjects;
+      const x=subjects.find(s => s.id===a.dataset.acc), y=subjects.find(s => s.id===b.dataset.acc);
+      return (x.id===currentSubject ? -1 : y.id===currentSubject ? 1 : Number(y.active)-Number(x.active) || x.name.localeCompare(y.name,'ru'));
+    })]));
+    window.addEventListener('eazy:favorites', () => {
+      const focused=document.activeElement;
+      const key=ov.contains(focused) ? focused.dataset.favorite : null;
+      reorder(menuNav);
+      baseOrders.forEach((rows,parent) => {
+        const sorted=[...rows].sort((a,b) => byFavorite(a.dataset.favoriteRow,b.dataset.favoriteRow));
+        if (sorted.some((r,i) => parent.children[i] !== r)) sorted.forEach(row => parent.append(row));
+      });
+      if (!menuResults.hidden) renderMenuSearch();
+      if (key) [...(menuResults.hidden ? menuNav : menuResults).querySelectorAll('[data-favorite]')].find(b => b.dataset.favorite === key)?.focus({preventScroll:true});
     });
 
     applyTheme(document.documentElement.dataset.theme === 'dark');

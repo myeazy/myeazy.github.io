@@ -1,4 +1,4 @@
-const CACHE = 'eazy-v24';
+const CACHE = 'eazy-v25';
 const SHELL = [
   './',
   './index.html',

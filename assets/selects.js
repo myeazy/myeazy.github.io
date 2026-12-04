@@ -1,12 +1,14 @@
 (() => {
   'use strict';
-  const { storage } = window.EAZY;
-  const exam = () => window.CATALOG.find(e => e.active) || window.CATALOG[0];
+  const { storage, heart, byFavorite, orderExams } = window.EAZY;
+  const exam = () => window.CATALOG.find(e => e.active && e.id === storage.get('exam',null)) || window.CATALOG.find(e => e.active) || window.CATALOG[0];
 
   const itemsFor = key => {
-    if (key === 'exam') return window.CATALOG.map(e => ({ id: e.id, label: e.label, enabled: e.active, current: e.active }));
+    if (key === 'exam') return orderExams().map(e => ({ id: e.id, label: e.label, enabled: e.active, current: e.id === exam().id }));
     const cur = storage.get('subject', '');
     return [...exam().subjects].sort((x, y) => {
+      const priority = byFavorite(`subject:${x.id}`,`subject:${y.id}`);
+      if (priority) return priority;
       if (x.id === cur) return -1;
       if (y.id === cur) return 1;
       if (x.active !== y.active) return x.active ? -1 : 1;
@@ -24,7 +26,8 @@
     closePop();
     const pop = document.createElement('div');
     pop.className = 'select-pop';
-    pop.setAttribute('role', 'listbox');
+    pop.setAttribute('role', 'dialog');
+    pop.setAttribute('aria-label', key === 'exam' ? 'Выбор экзамена' : 'Выбор предмета');
     pop.innerHTML = `
       <div class="select-pop-search"><svg><use href="#i-search"/></svg><input type="text" placeholder="Поиск…" autocomplete="off"></div>
       <div class="select-pop-list"></div>`;
@@ -36,14 +39,14 @@
 
     const list = pop.querySelector('.select-pop-list');
     const input = pop.querySelector('input');
-    const items = itemsFor(key);
     const render = q => {
       const query = (q || '').trim().toLowerCase();
+      const items = itemsFor(key);
       const filtered = items.filter(i => i.label.toLowerCase().includes(query));
       list.innerHTML = filtered.length ? filtered.map(i => `
-        <button class="select-pop-item ${i.current ? 'active-item' : ''}${i.enabled ? '' : ' disabled'}" role="option" aria-selected="${i.current}" data-id="${i.id}">
+        <div class="select-pop-row"><button type="button" class="select-pop-item ${i.current ? 'active-item' : ''}${i.enabled ? '' : ' disabled'}" ${i.current ? 'aria-current="true"' : ''} data-id="${i.id}">
           ${i.label}${i.enabled ? '' : '<span class="soon">скоро</span>'}
-        </button>`).join('') : '<div class="select-pop-empty">Ничего не найдено</div>';
+        </button>${heart(`${key}:${i.id}`,i.label)}</div>`).join('') : '<div class="select-pop-empty">Ничего не найдено</div>';
       list.querySelectorAll('.select-pop-item').forEach(el => el.addEventListener('click', () => {
         const item = items.find(i => i.id === el.dataset.id);
         if (!item || !item.enabled) { window.showToast?.('Этот раздел скоро появится'); return; }
@@ -67,10 +70,18 @@
       if (e.key === 'Enter' && activeIdx >= 0) { e.preventDefault(); opts[activeIdx].click(); }
     });
     btn.setAttribute('aria-expanded', 'true');
-    openPop = { pop, btn };
+    openPop = { pop, btn, refresh: () => {
+      const active=document.activeElement;
+      const favorite=pop.contains(active) ? active.dataset.favorite : null;
+      activeIdx=-1;
+      render(input.value);
+      if (favorite) [...pop.querySelectorAll('[data-favorite]')].find(b => b.dataset.favorite===favorite)?.focus({preventScroll:true});
+    } };
   }
 
+  window.addEventListener('eazy:favorites', () => openPop?.refresh());
   document.addEventListener('click', e => {
+    if (e.target.closest('[data-favorite]')) return;
     const btn = e.target.closest('.catalog-select');
     if (btn) {
       if (openPop && openPop.btn === btn) { closePop(); return; }

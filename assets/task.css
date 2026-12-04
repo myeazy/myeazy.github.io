@@ -215,8 +215,7 @@ code{font-family:var(--mono);font-size:.88em;color:var(--teal);background:var(--
 .practice-group-title{grid-column:1/-1;margin:14px 0 2px}
 
 .subject-guide{margin:4px 0 16px;border:1px solid var(--line);border-radius:16px;padding:16px 20px;background:var(--surface)}
-.subject-guide summary{cursor:pointer;font-weight:750;color:var(--ink)}
-.subject-guide summary small{display:block;font-weight:400;color:var(--muted);margin:4px 0 0 17px}
+.subject-guide{scroll-margin-top:85px}.subject-guide h2{margin:0 0 10px}
 .subject-guide-body h3{margin:14px 0 4px;font-size:16px}.subject-guide-body p{margin:10px 0;font-size:14px}.subject-guide-body a{text-decoration:underline;color:var(--accent)}
 .catalog-section-title{grid-column:1/-1;margin:14px 0 2px;font-size:19px}
 .menu-tasks .off{text-align:center;padding:7px 2px;border:1px solid var(--line);border-radius:9px;font:600 11px var(--mono);color:var(--muted);opacity:.55}
