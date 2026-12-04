@@ -2,15 +2,17 @@
   'use strict';
   const { $, icon, escapeHtml, storage } = window.EAZY;
   const params = new URLSearchParams(location.search);
-  const id = Number(params.get('id'));
+  const requestedId = Number(params.get('id'));
   const dataOk = typeof window.getTask === 'function' && typeof window.getTasks === 'function' && Array.isArray(window.CATALOG) && window.CATALOG.some(e => e.active && e.subjects.some(s => s.active));
   const firstActiveSubject = dataOk ? ((window.CATALOG.find(e => e.active) || window.CATALOG[0]).subjects.find(s => s.active) || {}).id : null;
   const subjectId = params.get('subject') || firstActiveSubject;
-  const taskMeta = dataOk && subjectId ? window.getTask(id, subjectId) : null;
+  const requestedTask = dataOk && subjectId ? window.getTask(requestedId, subjectId) : null;
+  const id = requestedTask?.lessonId || requestedId;
+  const taskMeta = id === requestedId ? requestedTask : window.getTask(id, subjectId);
   const subjectData = dataOk ? (window.CATALOG.flatMap(e => e.subjects).find(s => s.id === subjectId) || {}) : {};
   const subjectName = subjectData.name || subjectId;
   const subjectCase = subjectData.caseForm || String(subjectName).toLowerCase();
-  const taskLabel = taskMeta?.numberLabel || String(id);
+  const taskLabel = subjectId === 'angliysky' && id === 19 ? '19–24' : taskMeta?.numberLabel || String(id);
   const numberedTitle = taskMeta?.numberLabel?.startsWith('Устное') ? taskLabel : `Задание ${taskLabel}`;
   const root = $('#lesson-content');
   let task = null;
@@ -108,7 +110,7 @@
       return;
     }
     const subjectTasks = window.getTasks(subjectId);
-    const ready = subjectTasks.filter(t => t.ready);
+    const ready = subjectTasks.filter(t => t.ready && (!t.lessonId || t.lessonId === t.id));
     const readyIdx = ready.findIndex(t => t.id === task.id);
     const prev = readyIdx > 0 ? ready[readyIdx - 1] : null;
     const next = readyIdx >= 0 && readyIdx < ready.length - 1 ? ready[readyIdx + 1] : null;

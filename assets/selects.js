@@ -11,7 +11,7 @@
       if (y.id === cur) return 1;
       if (x.active !== y.active) return x.active ? -1 : 1;
       return x.name.localeCompare(y.name, 'ru');
-    }).map(s => ({ id: s.id, label: s.caseForm, enabled: s.active, current: s.id === cur }));
+    }).map(s => ({ id: s.id, label: s.caseForm, enabled: s.active || Object.hasOwn(window.SUBJECT_GUIDES || {},s.id), current: s.id === cur }));
   };
 
   let openPop = null;
