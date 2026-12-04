@@ -15,6 +15,39 @@
   const taskLabel = subjectId === 'angliysky' && id === 19 ? '19–24' : taskMeta?.numberLabel || String(id);
   const numberedTitle = taskMeta?.numberLabel?.startsWith('Устное') ? taskLabel : `Задание ${taskLabel}`;
   const root = $('#lesson-content');
+  if (params.get('view') === 'overview') {
+    const back = `/app/?subject=${encodeURIComponent(subjectId || '')}`;
+    const guides = window.SUBJECT_GUIDES || {};
+    const guide = Object.hasOwn(guides,subjectId) ? guides[subjectId] : null;
+    if (!guide || !subjectData.name) {
+      document.title = 'Обзор не найден — EAZY';
+      $('#breadcrumb-task').textContent = 'Обзор не найден';
+      root.innerHTML = '<div class="empty-state"><h1>Обзор не найден</h1><p>Выбери предмет в каталоге.</p><a class="button button-primary" href="/app/">К каталогу</a></div>';
+      return;
+    }
+    const [code,score,format,prep,strategy] = guide;
+    const english = subjectId === 'angliysky';
+    const subjectCrumb = $('#breadcrumb-subject');
+    subjectCrumb.textContent = subjectName;
+    subjectCrumb.href = back;
+    $('#breadcrumb-task').textContent = 'Обзор';
+    document.title = `${subjectName}: обзор экзамена — EAZY`;
+    const scoreText = !score ? 'Точное среднее в отчёте не указано. ФИПИ отмечает рост по сравнению с 2025 годом.' : english
+      ? `<strong>${escapeHtml(score)}</strong> — сумма средних первичных баллов по пяти разделам (таблица 4), не тестовый балл.`
+      : `<strong>${escapeHtml(score)} из 100</strong> тестовых баллов.`;
+    const sections = [
+      ['format','Что проверяют',escapeHtml(format)],
+      ['score','Средний результат ЕГЭ‑2026',`${scoreText} Это статистика, а не проходной балл в вуз. <a class="text-link" href="https://doc.fipi.ru/ege/analiticheskie-i-metodicheskie-materialy/2026/${escapeHtml(code)}_mr_2026.pdf">Источник: ФИПИ</a>.`],
+      ['prep','Как готовиться',escapeHtml(prep)],
+      ['strategy','С чего начать на экзамене',escapeHtml(strategy)]
+    ];
+    root.innerHTML = `<header class="lesson-header"><h1>${escapeHtml(subjectName)}</h1><p class="lesson-description">Обзор ЕГЭ: формат, результаты и стратегия</p></header>
+      <div class="lesson-layout"><div class="lesson-content">${sections.map(([id,title,text],i) => `<section id="${id}" class="lesson-section"><h2><span class="section-index">0${i+1}</span>${title}</h2><p>${text}</p></section>`).join('')}
+      <p><a class="text-link" href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory">Демоверсии и спецификации ФИПИ</a></p><nav class="lesson-nav"><a href="${escapeHtml(back)}">← К карточкам предмета</a></nav></div>
+      <aside class="lesson-aside"><div class="toc"><p class="toc-title">Содержание</p><nav>${sections.map(([id,title])=>`<a href="#${id}">${title}</a>`).join('')}</nav></div></aside></div>`;
+    if (sections.some(([id]) => location.hash === '#'+id)) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+    return;
+  }
   let task = null;
 
   const shareLink = window.EAZY.shareLink;

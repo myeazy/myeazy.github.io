@@ -135,28 +135,17 @@
   });
 
   const guides = window.SUBJECT_GUIDES || {};
-  const guideUrl = sid => `/app/?subject=${encodeURIComponent(sid)}#subject-guide`;
+  const guideUrl = sid => `/task/?subject=${encodeURIComponent(sid)}&view=overview`;
   const openable = sid => !!subjectMeta(sid) && (getTasks(sid).length || Object.hasOwn(guides,sid));
   const requested = new URLSearchParams(location.search).get('subject');
   let currentSubject = openable(requested) ? requested : storage.get('subject', firstSubject());
   if (!openable(currentSubject)) currentSubject = firstSubject();
   if (openable(requested)) storage.set('subject',currentSubject);
   const lessonUrl = (sid,t) => taskUrl(sid,t.lessonId || t.id);
-  const guideCard = sid => {
-    const g = Object.hasOwn(guides,sid) ? guides[sid] : null;
-    if (!g) return '';
-    const [code,score,format,prep,strategy] = g;
-    const english = sid === 'angliysky';
-    const scoreText = !score ? 'Точное значение в отчёте не опубликовано' : english ? score : `${score} из 100`;
-    return `<section class="subject-guide" id="subject-guide" aria-labelledby="guide-title" tabindex="-1" hidden>
-      <h2 id="guide-title">${escapeHtml(subjectMeta(sid).name)}: обзор экзамена</h2>
-      <div class="subject-guide-body"><p>${escapeHtml(format)}</p><h3>Средний результат ЕГЭ‑2026</h3><p><strong>${escapeHtml(scoreText)}</strong>${english ? ' — сумма средних первичных баллов по пяти разделам (таблица 4), не тестовый балл.' : !score ? '. ФИПИ отмечает рост по сравнению с 2025 годом.' : ' тестовых баллов.'} Это статистика, а не проходной балл в вуз. <a href="https://doc.fipi.ru/ege/analiticheskie-i-metodicheskie-materialy/2026/${code}_mr_2026.pdf">Источник: ФИПИ</a>.</p><h3>Как готовиться</h3><p>${escapeHtml(prep)}</p><h3>С чего начать на экзамене</h3><p>${escapeHtml(strategy)}</p><p><a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory">Демоверсии и спецификации ФИПИ</a></p><a href="#catalog-grid">← К списку заданий</a></div></section>`;
-  };
-
   function taskCard(task, sid) {
     const isGuide = task.isGuide;
     const card = task.ready ? 'a' : 'article';
-    return `<${card} class="task-card${task.ready ? '' : ' placeholder'}"${task.ready ? ` href="${isGuide ? '#subject-guide' : lessonUrl(sid, task)}" aria-label="${isGuide ? 'Открыть обзор предмета' : `Открыть разбор задания ${escapeHtml(task.numberLabel || task.id)}: ${escapeHtml(task.title)}`}"` : ' aria-disabled="true"'}>
+    return `<${card} class="task-card${task.ready ? '' : ' placeholder'}"${task.ready ? ` href="${isGuide ? escapeHtml(guideUrl(sid)) : lessonUrl(sid, task)}" aria-label="${isGuide ? 'Открыть обзор предмета' : `Открыть разбор задания ${escapeHtml(task.numberLabel || task.id)}: ${escapeHtml(task.title)}`}"` : ' aria-disabled="true"'}>
       <div class="task-card-top"><span class="task-number">${isGuide ? 'Обзор предмета' : task.numberLabel?.startsWith('Устное') ? escapeHtml(task.numberLabel) : 'Задание ' + escapeHtml(task.numberLabel || String(task.id).padStart(2, '0'))}</span><span class="task-level">${escapeHtml(task.level || '')}</span></div>
       <h3>${escapeHtml(task.title)}</h3><p>${escapeHtml(task.short)}</p>
       <span class="card-ghost" aria-hidden="true">${isGuide ? 'ЕГЭ' : escapeHtml(task.numberLabel || String(task.id).padStart(2, '0'))}</span>
@@ -172,25 +161,14 @@
     if (cs) cs.disabled = true;
   }
   if (catalogGrid && firstSubject()) {
-    const syncGuide = () => {
-      const panel = $('#subject-guide');
-      if (!panel) return;
-      panel.hidden = location.hash !== '#subject-guide';
-      if (!panel.hidden) requestAnimationFrame(() => { panel.focus({preventScroll:true}); panel.scrollIntoView(); });
-    };
-    window.addEventListener('hashchange',syncGuide);
+    // Open previously shared overview links on the new standalone screen.
+    if (location.hash === '#subject-guide' && Object.hasOwn(guides,currentSubject)) location.replace(guideUrl(currentSubject));
     const renderCatalog = () => {
       const query = ($('#catalog-search').value || '').trim().toLowerCase();
       const list = getTasks(currentSubject).filter(task => {
         const haystack = [task.numberLabel || task.id, task.section, task.title, task.short, ...(task.tags || [])].join(' ').toLowerCase();
         return haystack.includes(query);
       });
-      const overview = $('#subject-overview');
-      if (overview && overview.dataset.subject !== currentSubject) {
-        overview.innerHTML = guideCard(currentSubject);
-        overview.dataset.subject = currentSubject;
-        syncGuide();
-      }
       let section = '';
       const guide = Object.hasOwn(guides,currentSubject) && !query ? taskCard({isGuide:true,ready:true,title:subjectMeta(currentSubject).name,short:'Формат экзамена, средний балл, подготовка и стратегия.'},currentSubject) : '';
       catalogGrid.innerHTML = guide + list.map(task => {
@@ -333,7 +311,7 @@
       CATALOG.forEach(exam => {
         if (exam.label.toLowerCase().includes(q)) rows.push({ title: exam.label, sub: exam.active ? 'Каталог заданий' : 'раздел скоро появится', href: exam.active ? '/app/' : null, sid: null, key: `exam:${exam.id}` });
         exam.subjects.forEach(s => {
-          if (s.name.toLowerCase().includes(q) || s.caseForm.includes(q)) rows.push({ title: s.name, sub: exam.label + (s.active ? ' · каталог' : ' · обзор предмета'), href: Object.hasOwn(guides,s.id) ? guideUrl(s.id) : null, sid: s.id, key: `subject:${s.id}` });
+          if (s.name.toLowerCase().includes(q) || s.caseForm.includes(q)) rows.push({ title: s.name, sub: exam.label + ' · обзор предмета', href: Object.hasOwn(guides,s.id) ? guideUrl(s.id) : null, sid: s.id, key: `subject:${s.id}` });
         });
       });
       menuResults.innerHTML = rows.length ? rows.sort((a,b) => byFavorite(a.key,b.key)).map(r => `<div class="favorite-search-row">${r.href
