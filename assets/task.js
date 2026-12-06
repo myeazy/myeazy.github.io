@@ -286,7 +286,10 @@
         const feedback = card.querySelector('.practice-feedback');
         const value = inputEl.value;
         if (!value.trim()) { window.showToast('Сначала введи ответ'); inputEl.focus(); return; }
-        const correct = p.accepted.some(a => normalize(a) === normalize(value));
+        const normalizedAnswer = normalize(value).replace(/[\s,;.:()]/g, '');
+        const correct = p.unorderedDigits
+          ? /^\d+$/.test(normalizedAnswer) && [...normalizedAnswer].sort().join('') === [...String(p.answer)].sort().join('')
+          : p.accepted.some(a => normalize(a).replace(/[\s,;.:()]/g, '') === normalizedAnswer);
         card.classList.remove('correct', 'incorrect'); card.classList.add(correct ? 'correct' : 'incorrect');
         inputEl.setAttribute('aria-invalid', String(!correct));
         feedback.innerHTML = correct ? `<strong>Верно.</strong><div class="answer-explanation">${mathInline(p.explanation)}</div>` : task.retryPractice ? '<strong>Пока не сходится. Попробуй ещё раз.</strong>' : `<strong>Не сходится.</strong> Правильный ответ: <strong>${mathInline(escapeHtml(p.answer))}</strong>.<div class="answer-explanation">${mathInline(p.explanation)}</div>`;

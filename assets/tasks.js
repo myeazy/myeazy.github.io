@@ -84,6 +84,334 @@ window.TASKS = {
   ]);
 }
 
+window.TASKS.obschestvo = [
+  {
+    "id": 1,
+    "title": "Найди два исключения",
+    "short": "Понятия из разных тем",
+    "section": "Понятия из разных тем",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Понятия из разных тем"
+    ],
+    "numberLabel": "1"
+  },
+  {
+    "id": 2,
+    "title": "Выбери верные суждения",
+    "short": "Человек, общество и культура",
+    "section": "Человек, общество и культура",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Человек, общество и культура"
+    ],
+    "numberLabel": "2"
+  },
+  {
+    "id": 3,
+    "title": "Установи соответствие",
+    "short": "Человек, общество и культура",
+    "section": "Человек, общество и культура",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Человек, общество и культура"
+    ],
+    "numberLabel": "3"
+  },
+  {
+    "id": 4,
+    "title": "Распознай признаки по ситуации",
+    "short": "Человек, общество и культура",
+    "section": "Человек, общество и культура",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Человек, общество и культура"
+    ],
+    "numberLabel": "4"
+  },
+  {
+    "id": 5,
+    "title": "Верные суждения",
+    "short": "Экономика",
+    "section": "Экономика",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Экономика"
+    ],
+    "numberLabel": "5"
+  },
+  {
+    "id": 6,
+    "title": "Соответствие",
+    "short": "Экономика",
+    "section": "Экономика",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Экономика"
+    ],
+    "numberLabel": "6"
+  },
+  {
+    "id": 7,
+    "title": "Экономическая ситуация",
+    "short": "Экономика",
+    "section": "Экономика",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Экономика"
+    ],
+    "numberLabel": "7"
+  },
+  {
+    "id": 8,
+    "title": "Верные суждения",
+    "short": "Социальная сфера",
+    "section": "Социальная сфера",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Социальная сфера"
+    ],
+    "numberLabel": "8"
+  },
+  {
+    "id": 9,
+    "title": "Выводы по результатам опроса",
+    "short": "Социальная сфера",
+    "section": "Социальная сфера",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Социальная сфера"
+    ],
+    "numberLabel": "9"
+  },
+  {
+    "id": 10,
+    "title": "Верные суждения",
+    "short": "Политика",
+    "section": "Политика",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Политика"
+    ],
+    "numberLabel": "10"
+  },
+  {
+    "id": 11,
+    "title": "Политическая ситуация",
+    "short": "Политика",
+    "section": "Политика",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Политика"
+    ],
+    "numberLabel": "11"
+  },
+  {
+    "id": 12,
+    "title": "Конституционный строй и права человека",
+    "short": "Право",
+    "section": "Право",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Право"
+    ],
+    "numberLabel": "12"
+  },
+  {
+    "id": 13,
+    "title": "Власть и федеративное устройство",
+    "short": "Политика",
+    "section": "Политика",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Политика"
+    ],
+    "numberLabel": "13"
+  },
+  {
+    "id": 14,
+    "title": "Верные суждения",
+    "short": "Право",
+    "section": "Право",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Право"
+    ],
+    "numberLabel": "14"
+  },
+  {
+    "id": 15,
+    "title": "Правовые понятия и соответствия",
+    "short": "Право",
+    "section": "Право",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Право"
+    ],
+    "numberLabel": "15"
+  },
+  {
+    "id": 16,
+    "title": "Правовая ситуация",
+    "short": "Право",
+    "section": "Право",
+    "category": "theory",
+    "ready": true,
+    "time": 6,
+    "tags": [
+      "Право"
+    ],
+    "numberLabel": "16"
+  },
+  {
+    "id": 17,
+    "title": "Извлеки информацию из текста",
+    "short": "Развёрнутый ответ по тексту",
+    "section": "Развёрнутый ответ по тексту",
+    "category": "theory",
+    "ready": false,
+    "time": 6,
+    "tags": [
+      "Развёрнутый ответ по тексту"
+    ],
+    "numberLabel": "17"
+  },
+  {
+    "id": 18,
+    "title": "Раскрой признаки понятия",
+    "short": "Развёрнутый ответ по тексту",
+    "section": "Развёрнутый ответ по тексту",
+    "category": "theory",
+    "ready": false,
+    "time": 6,
+    "tags": [
+      "Развёрнутый ответ по тексту"
+    ],
+    "numberLabel": "18"
+  },
+  {
+    "id": 19,
+    "title": "Приведи примеры",
+    "short": "Развёрнутый ответ по тексту",
+    "section": "Развёрнутый ответ по тексту",
+    "category": "theory",
+    "ready": false,
+    "time": 6,
+    "tags": [
+      "Развёрнутый ответ по тексту"
+    ],
+    "numberLabel": "19"
+  },
+  {
+    "id": 20,
+    "title": "Объясни и аргументируй",
+    "short": "Развёрнутый ответ по тексту",
+    "section": "Развёрнутый ответ по тексту",
+    "category": "theory",
+    "ready": false,
+    "time": 6,
+    "tags": [
+      "Развёрнутый ответ по тексту"
+    ],
+    "numberLabel": "20"
+  },
+  {
+    "id": 21,
+    "title": "Рынок: график спроса или предложения",
+    "short": "Анализ графика",
+    "section": "Анализ графика",
+    "category": "theory",
+    "ready": false,
+    "time": 6,
+    "tags": [
+      "Анализ графика"
+    ],
+    "numberLabel": "21"
+  },
+  {
+    "id": 22,
+    "title": "Разбери жизненную ситуацию",
+    "short": "Задача с развёрнутым ответом",
+    "section": "Задача с развёрнутым ответом",
+    "category": "theory",
+    "ready": false,
+    "time": 6,
+    "tags": [
+      "Задача с развёрнутым ответом"
+    ],
+    "numberLabel": "22"
+  },
+  {
+    "id": 23,
+    "title": "Конституция РФ",
+    "short": "Ответ с объяснением",
+    "section": "Ответ с объяснением",
+    "category": "theory",
+    "ready": false,
+    "time": 6,
+    "tags": [
+      "Ответ с объяснением"
+    ],
+    "numberLabel": "23"
+  },
+  {
+    "id": 24,
+    "title": "Составь сложный план",
+    "short": "Доклад по теме",
+    "section": "Доклад по теме",
+    "category": "theory",
+    "ready": false,
+    "time": 6,
+    "tags": [
+      "Доклад по теме"
+    ],
+    "numberLabel": "24"
+  },
+  {
+    "id": 25,
+    "title": "Обоснуй, назови и проиллюстрируй",
+    "short": "Задание к теме плана",
+    "section": "Задание к теме доклада",
+    "category": "theory",
+    "ready": false,
+    "time": 6,
+    "tags": [
+      "Задание к теме плана"
+    ],
+    "numberLabel": "25"
+  }
+];
+
 window.getTasks = sid => window.TASKS[sid] || [];
 window.getTask = (id, sid) => window.getTasks(sid || 'informatika').find(t => t.id === Number(id));
 
@@ -98,9 +426,9 @@ window.CATALOG = [
       { id: "informatika", name: "Информатика", caseForm: "информатике", active: true, inMenu: true },
       { id: "istoria", name: "История", caseForm: "истории", active: false },
       { id: "literatura", name: "Литература", caseForm: "литературе", active: false },
-      { id: "obschestvo", name: "Обществознание", caseForm: "обществознанию", active: false },
       { id: "matematika", name: "Профильная математика", caseForm: "профильной математике", active: true, inMenu: true },
       { id: "angliysky", name: "Английский язык", caseForm: "английскому языку", active: true, inMenu: true },
+      { id: "obschestvo", name: "Обществознание", caseForm: "обществознанию", active: true, inMenu: true },
       { id: "russky", name: "Русский язык", caseForm: "русскому языку", active: false, inMenu: true },
       { id: "fizika", name: "Физика", caseForm: "физике", active: false, inMenu: true },
       { id: "himiya", name: "Химия", caseForm: "химии", active: false }

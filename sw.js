@@ -1,4 +1,4 @@
-const CACHE = 'eazy-v26';
+const CACHE = 'eazy-v28';
 const SHELL = [
   './',
   './index.html',
@@ -12,6 +12,22 @@ const SHELL = [
   './404.html',
   './assets/app.js',
   './assets/tasks.js',
+  './assets/tasks/obschestvo/01.js',
+  './assets/tasks/obschestvo/02.js',
+  './assets/tasks/obschestvo/03.js',
+  './assets/tasks/obschestvo/04.js',
+  './assets/tasks/obschestvo/05.js',
+  './assets/tasks/obschestvo/06.js',
+  './assets/tasks/obschestvo/07.js',
+  './assets/tasks/obschestvo/08.js',
+  './assets/tasks/obschestvo/09.js',
+  './assets/tasks/obschestvo/10.js',
+  './assets/tasks/obschestvo/11.js',
+  './assets/tasks/obschestvo/12.js',
+  './assets/tasks/obschestvo/13.js',
+  './assets/tasks/obschestvo/14.js',
+  './assets/tasks/obschestvo/15.js',
+  './assets/tasks/obschestvo/16.js',
   './assets/tasks/angliysky/19.js',
   './assets/tasks/angliysky/37.js',
   './assets/tasks/angliysky/38.js',
