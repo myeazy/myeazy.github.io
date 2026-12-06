@@ -93,10 +93,12 @@
     window.toastTimer = setTimeout(() => toast.classList.remove('visible'), 2800);
   };
 
+  const baseMathExam = CATALOG.find(e => e.id === 'ege-basic');
   let currentExamId = storage.get('exam', null);
-  const activeExam = () => CATALOG.find(e => e.id === currentExamId) || CATALOG.find(e => e.active) || CATALOG[0];
+  const activeExam = () => CATALOG.find(e => e.id === currentExamId) || (currentExamId === 'ege-basic' ? baseMathExam : null) || CATALOG.find(e => e.id === 'ege') || CATALOG.find(e => e.active) || CATALOG[0];
+  const examSubjectKey = examId => `subject-${examId || 'ege'}`;
   const firstSubject = () => (activeExam()?.subjects || []).find(s => s.active)?.id || null;
-  const subjectMeta = sid => activeExam().subjects.find(s => s.id === sid) || null;
+  const subjectMeta = sid => activeExam()?.subjects.find(s => s.id === sid) || null;
   const taskUrl = (sid, id) => `/task/?subject=${sid}&id=${id}`;
   // Shared by every exam/subject picker. Favorites never change the current selection.
   const favoriteStorage = 'exam-favorites-v1';
@@ -138,9 +140,10 @@
   const guideUrl = sid => `/task/?subject=${encodeURIComponent(sid)}&view=overview`;
   const openable = sid => !!subjectMeta(sid) && (getTasks(sid).length || Object.hasOwn(guides,sid));
   const requested = new URLSearchParams(location.search).get('subject');
-  let currentSubject = openable(requested) ? requested : storage.get('subject', firstSubject());
+  if (requested === 'matematika_baza') { currentExamId='ege-basic'; storage.set('exam','ege-basic'); }
+  let currentSubject = openable(requested) ? requested : storage.get(examSubjectKey(currentExamId), firstSubject());
   if (!openable(currentSubject)) currentSubject = firstSubject();
-  if (openable(requested)) storage.set('subject',currentSubject);
+  if (openable(currentSubject)) { storage.set('subject',currentSubject); storage.set(examSubjectKey(currentExamId),currentSubject); }
   const lessonUrl = (sid,t) => taskUrl(sid,t.lessonId || t.id);
   function taskCard(task, sid) {
     const isGuide = task.isGuide;
@@ -188,12 +191,12 @@
     };
     syncSubjectLabel();
     window.addEventListener('eazy:exam', e => {
-      const exam = CATALOG.find(x => x.id === e.detail);
+      const exam = e.detail === 'ege-basic' ? baseMathExam : CATALOG.find(x => x.id === e.detail);
       if (!exam || !exam.active) return;
       currentExamId = exam.id;
       storage.set('exam', exam.id);
-      const first = (exam.subjects.find(s => s.active && getTasks(s.id).length) || {}).id;
-      if (first) { currentSubject = first; storage.set('subject', first); }
+      const first = ((exam.subjects || []).find(s => s.active && getTasks(s.id).length) || {}).id;
+      if (first) { currentSubject = storage.get(examSubjectKey(exam.id),first); if(!getTasks(currentSubject).length&&!guides[currentSubject]) currentSubject=first; storage.set('subject',currentSubject); storage.set(examSubjectKey(exam.id),currentSubject); }
       syncSubjectLabel();
       renderCatalog();
     });
@@ -202,6 +205,7 @@
       if (!openable(sid)) return;
       currentSubject = sid;
       storage.set('subject', sid);
+      storage.set(examSubjectKey(currentExamId),sid);
       history.replaceState(null,'',`/app/?subject=${encodeURIComponent(sid)}`);
       syncSubjectLabel();
       renderCatalog();
@@ -227,7 +231,7 @@
           <button class="acc-head disabled" type="button"><span class="acc-title">${exam.label}</span><span class="menu-soon">скоро</span>${CHEV}</button>${heart(`exam:${exam.id}`,exam.label)}
         </div>`;
       }
-      const subjects = orderSubjects(exam.subjects.filter(s => s.inMenu || Object.hasOwn(guides,s.id))).map(s => {
+      const subjects = orderSubjects((exam.subjects || []).filter(s => s.inMenu || Object.hasOwn(guides,s.id))).map(s => {
         const tasks = getTasks(s.id);
         return `<div class="acc" data-acc="${s.id}" data-favorite-row="subject:${s.id}">
           <button class="acc-head sub" aria-expanded="false"><span class="acc-title">${s.name}</span>${CHEV}</button>${heart(`subject:${s.id}`,s.name)}
@@ -308,20 +312,20 @@
       if (!menuSearch.value.trim()) { menuResults.hidden = true; menuNav.hidden = false; return; }
       const q = menuSearch.value.trim().toLowerCase();
       const rows = [];
-      CATALOG.forEach(exam => {
-        if (exam.label.toLowerCase().includes(q)) rows.push({ title: exam.label, sub: exam.active ? 'Каталог заданий' : 'раздел скоро появится', href: exam.active ? '/app/' : null, sid: null, key: `exam:${exam.id}` });
+      CATALOG.filter(Boolean).forEach(exam => {
+        if (exam.label.toLowerCase().includes(q)) rows.push({ title: exam.label, sub: 'Каталог заданий', href: `/app/?subject=${encodeURIComponent(exam.subjects?.[0]?.id || '')}`, sid: exam.subjects?.[0]?.id || null, examId: exam.id, key: `exam:${exam.id}` });
         exam.subjects.forEach(s => {
-          if (s.name.toLowerCase().includes(q) || s.caseForm.includes(q)) rows.push({ title: s.name, sub: exam.label + ' · обзор предмета', href: Object.hasOwn(guides,s.id) ? guideUrl(s.id) : null, sid: s.id, key: `subject:${s.id}` });
+          if (s.name.toLowerCase().includes(q) || s.caseForm.includes(q)) rows.push({ title: s.name, sub: exam.label + ' · предмет', href: Object.hasOwn(guides,s.id) ? guideUrl(s.id) : `/app/?subject=${encodeURIComponent(s.id)}`, sid: s.id, examId: exam.id, key: `subject:${s.id}` });
         });
       });
       menuResults.innerHTML = rows.length ? rows.sort((a,b) => byFavorite(a.key,b.key)).map(r => `<div class="favorite-search-row">${r.href
-        ? `<a class="search-result" href="${r.href}"${r.sid ? ` data-subject="${r.sid}"` : ''}><span class="search-result-title">${r.title}<small>${r.sub}</small></span><span class="status-label">Открыть →</span></a>`
+        ? `<a class="search-result" href="${r.href}"${r.sid ? ` data-subject="${r.sid}" data-exam="${r.examId || currentExamId || 'ege'}"` : ''}><span class="search-result-title">${r.title}<small>${r.sub}</small></span><span class="status-label">Открыть →</span></a>`
         : `<div class="search-result"><span class="search-result-title">${r.title}<small>${r.sub}</small></span><span class="status-label">скоро</span></div>`}${heart(r.key,r.title)}</div>`).join('')
         : '<div class="search-placeholder">Ничего не найдено. Попробуй «информатика».</div>';
       menuResults.hidden = false;
       menuNav.hidden = true;
       menuResults.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-        if (a.dataset.subject) storage.set('subject', a.dataset.subject);
+        if (a.dataset.subject) { storage.set('subject',a.dataset.subject); if(a.dataset.exam)storage.set('exam',a.dataset.exam); }
         closeMenu();
       }));
     };
@@ -336,7 +340,8 @@
     // Keep a stable base order for subjects when a favorite is removed.
     const subjectParents = [...menuNav.querySelectorAll('[data-favorite-row^="exam:"] > .acc-body')];
     const baseOrders = new Map(subjectParents.map(parent => [parent, Array.from(parent.children).sort((a,b) => {
-      const subjects=CATALOG.find(ex => ex.id===parent.parentElement.dataset.acc).subjects;
+      const examForRows=parent.parentElement.dataset.acc==='ege-basic' ? baseMathExam : CATALOG.find(ex => ex.id===parent.parentElement.dataset.acc);
+      const subjects=examForRows.subjects;
       const x=subjects.find(s => s.id===a.dataset.acc), y=subjects.find(s => s.id===b.dataset.acc);
       return (x.id===currentSubject ? -1 : y.id===currentSubject ? 1 : Number(y.active)-Number(x.active) || x.name.localeCompare(y.name,'ru'));
     })]));

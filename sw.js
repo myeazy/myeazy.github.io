@@ -1,4 +1,4 @@
-const CACHE = 'eazy-v28';
+const CACHE = 'eazy-v29';
 const SHELL = [
   './',
   './index.html',
@@ -37,6 +37,10 @@ const SHELL = [
   './assets/tasks/informatika/08.js',
   './assets/tasks/informatika/13.js',
   './assets/tasks/informatika/25.js',
+  './assets/tasks/matematika/baza/01.js',
+  './assets/tasks/matematika/baza/02.js',
+  './assets/tasks/matematika/baza/03.js',
+  './assets/tasks/matematika/baza/04.js',
   './assets/tasks/matematika/01.js',
   './assets/tasks/matematika/02.js',
   './assets/tasks/matematika/04.js',

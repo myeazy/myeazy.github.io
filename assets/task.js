@@ -4,12 +4,14 @@
   const params = new URLSearchParams(location.search);
   const requestedId = Number(params.get('id'));
   const dataOk = typeof window.getTask === 'function' && typeof window.getTasks === 'function' && Array.isArray(window.CATALOG) && window.CATALOG.some(e => e.active && e.subjects.some(s => s.active));
-  const firstActiveSubject = dataOk ? ((window.CATALOG.find(e => e.active) || window.CATALOG[0]).subjects.find(s => s.active) || {}).id : null;
-  const subjectId = params.get('subject') || firstActiveSubject;
+  const basicExam=window.CATALOG?.find(e=>e.id==='ege-basic');
+  const savedExam=localStorage.getItem('yasno-exam');
+  const firstActiveSubject = dataOk ? (((savedExam==='ege-basic'?basicExam:(window.CATALOG.find(e=>e.id===savedExam)||window.CATALOG.find(e=>e.id==='ege')||window.CATALOG.find(e=>e.active)||window.CATALOG[0])).subjects||[]).find(s=>s.active)||{}).id : null;
+  const subjectId = params.get('subject') || localStorage.getItem('yasno-subject-ege-basic') || firstActiveSubject;
   const requestedTask = dataOk && subjectId ? window.getTask(requestedId, subjectId) : null;
   const id = requestedTask?.lessonId || requestedId;
   const taskMeta = id === requestedId ? requestedTask : window.getTask(id, subjectId);
-  const subjectData = dataOk ? (window.CATALOG.flatMap(e => e.subjects).find(s => s.id === subjectId) || {}) : {};
+  const subjectData = dataOk ? (window.CATALOG.flatMap(e => e.subjects).find(s => s.id === subjectId) || basicExam?.subjects.find(s=>s.id===subjectId) || {}) : {};
   const subjectName = subjectData.name || subjectId;
   const subjectCase = subjectData.caseForm || String(subjectName).toLowerCase();
   const taskLabel = subjectId === 'angliysky' && id === 19 ? '19–24' : taskMeta?.numberLabel || String(id);
@@ -27,17 +29,18 @@
     }
     const [code,score,format,prep,strategy] = guide;
     const english = subjectId === 'angliysky';
+    const baseMath = subjectId === 'matematika_baza';
     const subjectCrumb = $('#breadcrumb-subject');
     subjectCrumb.textContent = subjectName;
     subjectCrumb.href = back;
     $('#breadcrumb-task').textContent = 'Обзор';
     document.title = `${subjectName}: обзор экзамена — EAZY`;
-    const scoreText = !score ? 'Точное среднее в отчёте не указано. ФИПИ отмечает рост по сравнению с 2025 годом.' : english
+    const scoreText = baseMath ? 'Средний тестовый балл для базового уровня здесь не приводится: не подменяем его показателем профильного экзамена.' : !score ? 'Точное среднее в отчёте не указано. ФИПИ отмечает рост по сравнению с 2025 годом.' : english
       ? `<strong>${escapeHtml(score)}</strong> — сумма средних первичных баллов по пяти разделам (таблица 4), не тестовый балл.`
       : `<strong>${escapeHtml(score)} из 100</strong> тестовых баллов.`;
     const sections = [
       ['format','Что проверяют',escapeHtml(format)],
-      ['score','Средний результат ЕГЭ‑2026',`${scoreText} Это статистика, а не проходной балл в вуз. <a class="text-link" href="https://doc.fipi.ru/ege/analiticheskie-i-metodicheskie-materialy/2026/${escapeHtml(code)}_mr_2026.pdf">Источник: ФИПИ</a>.`],
+      ['score','Средний результат ЕГЭ‑2026',`${scoreText} Это статистика, а не проходной балл в вуз. ${baseMath ? '<a class="text-link" href="https://doc.fipi.ru/ege/demoversii-specifikacii-kodifikatory/2027/ma_11_2027.zip">Источник формата: демоверсия и спецификация ФИПИ‑2027</a>.' : `<a class="text-link" href="https://doc.fipi.ru/ege/analiticheskie-i-metodicheskie-materialy/2026/${escapeHtml(code)}_mr_2026.pdf">Источник: ФИПИ</a>.`}`],
       ['prep','Как готовиться',escapeHtml(prep)],
       ['strategy','С чего начать на экзамене',escapeHtml(strategy)]
     ];
@@ -122,7 +125,11 @@
     const bcSubject = $('#breadcrumb-subject');
     if (bcSubject) {
       bcSubject.textContent = subjectName;
-      bcSubject.addEventListener('click', () => storage.set('subject', subjectId));
+      bcSubject.href = `/app/?subject=${encodeURIComponent(subjectId)}`;
+      bcSubject.addEventListener('click', () => {
+        storage.set('subject', subjectId);
+        if (subjectId === 'matematika_baza') storage.set('exam', 'ege-basic');
+      });
     }
     if (!task) {
       root.innerHTML = `<div class="empty-state"><h3>Такого задания нет</h3><p>Проверь ссылку или выбери номер из каталога.</p><a class="button button-primary" href="/app/">К каталогу</a></div>`;
@@ -359,7 +366,8 @@
   const loadContent = done => {
     if (!taskMeta || !taskMeta.ready) { done(); return; }
     const s = document.createElement('script');
-    s.src = `/assets/tasks/${subjectId}/${String(id).padStart(2, '0')}.js`;
+    const contentDir = subjectId === 'matematika_baza' ? 'matematika/baza' : subjectId;
+    s.src = `/assets/tasks/${contentDir}/${String(id).padStart(2, '0')}.js`;
     s.onload = () => done();
     s.onerror = () => done();
     document.head.appendChild(s);

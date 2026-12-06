@@ -1,10 +1,12 @@
 (() => {
   'use strict';
   const { storage, heart, byFavorite, orderExams } = window.EAZY;
-  const exam = () => window.CATALOG.find(e => e.active && e.id === storage.get('exam',null)) || window.CATALOG.find(e => e.active) || window.CATALOG[0];
+  const baseExam=window.CATALOG.find(e=>e.id==='ege-basic');
+  const exams=()=>[...orderExams(),baseExam].filter(Boolean);
+  const exam = () => exams().find(e => e.id === storage.get('exam',null)) || exams().find(e=>e.id==='ege') || exams().find(e=>e.active) || exams()[0];
 
   const itemsFor = key => {
-    if (key === 'exam') return orderExams().map(e => ({ id: e.id, label: e.label, enabled: e.active, current: e.id === exam().id }));
+    if (key === 'exam') return exams().map(e => ({ id: e.id, label: e.label, enabled: e.active, current: e.id === exam().id }));
     const cur = storage.get('subject', '');
     return [...exam().subjects].sort((x, y) => {
       const priority = byFavorite(`subject:${x.id}`,`subject:${y.id}`);
