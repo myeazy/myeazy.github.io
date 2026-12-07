@@ -93,10 +93,8 @@
     window.toastTimer = setTimeout(() => toast.classList.remove('visible'), 2800);
   };
 
-  const baseMathExam = CATALOG.find(e => e.id === 'ege-basic');
   let currentExamId = storage.get('exam', null);
-  const activeExam = () => CATALOG.find(e => e.id === currentExamId) || (currentExamId === 'ege-basic' ? baseMathExam : null) || CATALOG.find(e => e.id === 'ege') || CATALOG.find(e => e.active) || CATALOG[0];
-  const examSubjectKey = examId => `subject-${examId || 'ege'}`;
+  const activeExam = () => CATALOG.find(e => e.id === currentExamId) || CATALOG.find(e => e.id === 'ege') || CATALOG.find(e => e.active) || CATALOG[0];
   const firstSubject = () => (activeExam()?.subjects || []).find(s => s.active)?.id || null;
   const subjectMeta = sid => activeExam()?.subjects.find(s => s.id === sid) || null;
   const taskUrl = (sid, id) => `/task/?subject=${sid}&id=${id}`;
@@ -140,10 +138,9 @@
   const guideUrl = sid => `/task/?subject=${encodeURIComponent(sid)}&view=overview`;
   const openable = sid => !!subjectMeta(sid) && (getTasks(sid).length || Object.hasOwn(guides,sid));
   const requested = new URLSearchParams(location.search).get('subject');
-  if (requested === 'matematika_baza') { currentExamId='ege-basic'; storage.set('exam','ege-basic'); }
-  let currentSubject = openable(requested) ? requested : storage.get(examSubjectKey(currentExamId), firstSubject());
+  let currentSubject = openable(requested) ? requested : storage.get('subject', firstSubject());
   if (!openable(currentSubject)) currentSubject = firstSubject();
-  if (openable(currentSubject)) { storage.set('subject',currentSubject); storage.set(examSubjectKey(currentExamId),currentSubject); }
+  if (openable(currentSubject)) storage.set('subject',currentSubject);
   const lessonUrl = (sid,t) => taskUrl(sid,t.lessonId || t.id);
   function taskCard(task, sid) {
     const isGuide = task.isGuide;
@@ -191,12 +188,12 @@
     };
     syncSubjectLabel();
     window.addEventListener('eazy:exam', e => {
-      const exam = e.detail === 'ege-basic' ? baseMathExam : CATALOG.find(x => x.id === e.detail);
+      const exam = CATALOG.find(x => x.id === e.detail);
       if (!exam || !exam.active) return;
       currentExamId = exam.id;
       storage.set('exam', exam.id);
       const first = ((exam.subjects || []).find(s => s.active && getTasks(s.id).length) || {}).id;
-      if (first) { currentSubject = storage.get(examSubjectKey(exam.id),first); if(!getTasks(currentSubject).length&&!guides[currentSubject]) currentSubject=first; storage.set('subject',currentSubject); storage.set(examSubjectKey(exam.id),currentSubject); }
+      if (first) { currentSubject = storage.get('subject',first); if(!getTasks(currentSubject).length&&!guides[currentSubject]) currentSubject=first; storage.set('subject',currentSubject); }
       syncSubjectLabel();
       renderCatalog();
     });
@@ -205,7 +202,7 @@
       if (!openable(sid)) return;
       currentSubject = sid;
       storage.set('subject', sid);
-      storage.set(examSubjectKey(currentExamId),sid);
+      storage.set('subject',sid);
       history.replaceState(null,'',`/app/?subject=${encodeURIComponent(sid)}`);
       syncSubjectLabel();
       renderCatalog();
@@ -340,8 +337,8 @@
     // Keep a stable base order for subjects when a favorite is removed.
     const subjectParents = [...menuNav.querySelectorAll('[data-favorite-row^="exam:"] > .acc-body')];
     const baseOrders = new Map(subjectParents.map(parent => [parent, Array.from(parent.children).sort((a,b) => {
-      const examForRows=parent.parentElement.dataset.acc==='ege-basic' ? baseMathExam : CATALOG.find(ex => ex.id===parent.parentElement.dataset.acc);
-      const subjects=examForRows.subjects;
+      const selectedExam=CATALOG.find(ex => ex.id===parent.parentElement.dataset.acc);
+      const subjects=selectedExam ? selectedExam.subjects : [];
       const x=subjects.find(s => s.id===a.dataset.acc), y=subjects.find(s => s.id===b.dataset.acc);
       return (x.id===currentSubject ? -1 : y.id===currentSubject ? 1 : Number(y.active)-Number(x.active) || x.name.localeCompare(y.name,'ru'));
     })]));

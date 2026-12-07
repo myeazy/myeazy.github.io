@@ -1,8 +1,7 @@
 (() => {
   'use strict';
   const { storage, heart, byFavorite, orderExams } = window.EAZY;
-  const baseExam=window.CATALOG.find(e=>e.id==='ege-basic');
-  const exams=()=>[...orderExams(),baseExam].filter(Boolean);
+  const exams=()=>orderExams();
   const exam = () => exams().find(e => e.id === storage.get('exam',null)) || exams().find(e=>e.id==='ege') || exams().find(e=>e.active) || exams()[0];
 
   const itemsFor = key => {

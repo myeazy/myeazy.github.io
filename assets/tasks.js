@@ -723,6 +723,7 @@ window.CATALOG = [
       { id: "istoria", name: "История", caseForm: "истории", active: false },
       { id: "literatura", name: "Литература", caseForm: "литературе", active: false },
       { id: "matematika", name: "Профильная математика", caseForm: "профильной математике", active: true, inMenu: true },
+      { id: "matematika_baza", name: "Базовая математика", caseForm: "базовой математике", active: true, inMenu: true },
       { id: "angliysky", name: "Английский язык", caseForm: "английскому языку", active: true, inMenu: true },
       { id: "obschestvo", name: "Обществознание", caseForm: "обществознанию", active: true, inMenu: true },
       { id: "russky", name: "Русский язык", caseForm: "русскому языку", active: false, inMenu: true },
@@ -730,7 +731,6 @@ window.CATALOG = [
       { id: "himiya", name: "Химия", caseForm: "химии", active: false }
     ]
   },
-  { id: "ege-basic", label: "ЕГЭ · Базовая математика", active: true, subjects: [{ id: "matematika_baza", name: "Базовая математика", caseForm: "базовой математике", active: true, inMenu: true }] },
   { id: "oge", label: "ОГЭ", active: false, subjects: [] }
 ];
 

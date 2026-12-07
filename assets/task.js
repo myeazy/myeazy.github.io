@@ -4,14 +4,12 @@
   const params = new URLSearchParams(location.search);
   const requestedId = Number(params.get('id'));
   const dataOk = typeof window.getTask === 'function' && typeof window.getTasks === 'function' && Array.isArray(window.CATALOG) && window.CATALOG.some(e => e.active && e.subjects.some(s => s.active));
-  const basicExam=window.CATALOG?.find(e=>e.id==='ege-basic');
-  const savedExam=localStorage.getItem('yasno-exam');
-  const firstActiveSubject = dataOk ? (((savedExam==='ege-basic'?basicExam:(window.CATALOG.find(e=>e.id===savedExam)||window.CATALOG.find(e=>e.id==='ege')||window.CATALOG.find(e=>e.active)||window.CATALOG[0])).subjects||[]).find(s=>s.active)||{}).id : null;
-  const subjectId = params.get('subject') || localStorage.getItem('yasno-subject-ege-basic') || firstActiveSubject;
+  const firstActiveSubject = dataOk ? ((window.CATALOG.find(e => e.id === 'ege') || window.CATALOG.find(e => e.active) || window.CATALOG[0]).subjects || []).find(s => s.active)?.id : null;
+  const subjectId = params.get('subject') || localStorage.getItem('yasno-subject') || firstActiveSubject;
   const requestedTask = dataOk && subjectId ? window.getTask(requestedId, subjectId) : null;
   const id = requestedTask?.lessonId || requestedId;
   const taskMeta = id === requestedId ? requestedTask : window.getTask(id, subjectId);
-  const subjectData = dataOk ? (window.CATALOG.flatMap(e => e.subjects).find(s => s.id === subjectId) || basicExam?.subjects.find(s=>s.id===subjectId) || {}) : {};
+  const subjectData = dataOk ? (window.CATALOG.flatMap(e => e.subjects || []).find(s => s.id === subjectId) || {}) : {};
   const subjectName = subjectData.name || subjectId;
   const subjectCase = subjectData.caseForm || String(subjectName).toLowerCase();
   const taskLabel = subjectId === 'angliysky' && id === 19 ? '19–24' : taskMeta?.numberLabel || String(id);
@@ -126,10 +124,7 @@
     if (bcSubject) {
       bcSubject.textContent = subjectName;
       bcSubject.href = `/app/?subject=${encodeURIComponent(subjectId)}`;
-      bcSubject.addEventListener('click', () => {
-        storage.set('subject', subjectId);
-        if (subjectId === 'matematika_baza') storage.set('exam', 'ege-basic');
-      });
+      bcSubject.addEventListener('click', () => storage.set('subject', subjectId));
     }
     if (!task) {
       root.innerHTML = `<div class="empty-state"><h3>Такого задания нет</h3><p>Проверь ссылку или выбери номер из каталога.</p><a class="button button-primary" href="/app/">К каталогу</a></div>`;
